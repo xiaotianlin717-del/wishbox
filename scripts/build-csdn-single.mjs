@@ -46,9 +46,20 @@ const overview = [
   ["30", "完整项目复现与技术总结", "全链路复现、遗留风险、后续扩展"],
 ];
 
+// 只对代码围栏外的标题做降级，避免把 ``` 内的 # 注释误改
 function demoteHeadings(md) {
-  // 把行内标题（H1-H4）整体降一级，首个 H1 改为 H2
-  return md.replace(/^(#{1,4})\s/gm, (m, hashes) => "#".repeat(hashes.length + 1) + " ");
+  let inFence = false;
+  return md
+    .split("\n")
+    .map((line) => {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        return line;
+      }
+      if (inFence) return line;
+      return line.replace(/^(#{1,4})\s/, (m, hashes) => "#".repeat(hashes.length + 1) + " ");
+    })
+    .join("\n");
 }
 
 const imagesMap = {
@@ -100,7 +111,7 @@ const hero = `# WishBox 全栈实战：从 0 到 1 构建「愿望交换盒」�
 
 const out =
   hero +
-  body.replace(/^# /gm, "## ").replace(/^## 01 ·/, "## 一、") +
+  body.replace(/^## 01 ·/, "## 一、") +
   "\n" +
   overviewTable;
 
